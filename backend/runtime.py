@@ -56,7 +56,10 @@ class Cancelled(Exception):
 
 
 def root() -> Path:
-    from backend.sandbox import paths
+    try:
+        from backend.plugin_api import paths
+    except ImportError:  # app older than backend.plugin_api
+        from backend.sandbox import paths
 
     return paths.tools_root().parent / "rea"
 

@@ -182,7 +182,10 @@ def register(api) -> None:
 
     def _push(kind: str, **extra) -> None:
         try:
-            from frontend.ui_web.verse_editor.panel_events import push_agent_event
+            try:
+                from backend.plugin_api import push_agent_event
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.verse_editor.panel_events import push_agent_event
 
             push_agent_event({"type": f"rea_{kind}", **extra})
         except Exception:  # noqa: BLE001 — no panel host in tests
@@ -191,7 +194,10 @@ def register(api) -> None:
     def _job(phase: str, detail: str, percent=None) -> None:
         """The setup's row in the header's activity list (Cancel there calls cancel_job)."""
         try:
-            from frontend.ui_web.agent_modes import push_ui_event
+            try:
+                from backend.plugin_api import push_ui_event
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.agent_modes import push_ui_event
 
             push_ui_event({"type": "background_job", "id": SETUP_JOB_ID, "source": "plugin",
                            "title": "Reverse Engineer setup", "detail": detail, "percent": percent,
@@ -210,7 +216,10 @@ def register(api) -> None:
 
     def _alert(status_line: str, level: str) -> None:
         try:
-            from frontend.notifications import alert
+            try:
+                from backend.plugin_api import alert
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.notifications import alert
 
             alert("Reverse Engineer", status_line, level=level)
         except Exception:  # noqa: BLE001
@@ -357,7 +366,10 @@ def register(api) -> None:
             detail = {"done": f"{label}: done in {doc.get('seconds', 0)} s. Open Reverse Engineer for the results.",
                       "partial": _PARTIAL_NOTE, "cancelled": "Cancelled."}.get(status, (doc.get("error") or "")[:200])
         try:
-            from frontend.ui_web.agent_modes import push_ui_event
+            try:
+                from backend.plugin_api import push_ui_event
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.agent_modes import push_ui_event
 
             push_ui_event({"type": "background_job", "id": f"{RUN_JOB_PREFIX}{doc['id']}", "source": "plugin",
                            "title": f"REA · {Path(doc.get('target') or '').name or doc.get('target') or doc['id']}", "detail": detail, "percent": percent,
@@ -675,7 +687,10 @@ def register(api) -> None:
         last = ((doc.get("notes") or [{}])[-1]).get("text", "")
         detail = {"done": f"Done. {last}", "stopped": "Stopped.", "blocked": f"Blocked: {last}"}.get(doc["status"], last)
         try:
-            from frontend.ui_web.agent_modes import push_ui_event
+            try:
+                from backend.plugin_api import push_ui_event
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.agent_modes import push_ui_event
 
             push_ui_event({"type": "background_job", "id": f"{REC_JOB_PREFIX}{doc['id']}", "source": "plugin",
                            "title": f"Recreating · {doc['name'].removesuffix(' recreation')}"
